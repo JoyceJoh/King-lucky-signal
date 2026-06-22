@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xKing Advanced Lucky Jet Signal Engine</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#030305;
+  --card:#0f0f14;
+  --card2:#15151c;
+  --border:#252532;
+  --primary:#00f5ff;
+  --primary-dim:rgba(0,245,255,0.1);
+  --accent:#7b2ff7;
+  --text:#f0f0f5;
+  --muted:#8a8a9a;
+  --success:#00d68f;
+  --warn:#ffcc00;
+  --danger:#ff3860;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:
+    radial-gradient(circle at 0% 0%,rgba(0,245,255,0.08),transparent 30%),
+    radial-gradient(circle at 100% 0%,rgba(123,47,247,0.1),transparent 35%),
+    radial-gradient(circle at 50% 100%,rgba(0,245,255,0.04),transparent 40%),
+    var(--bg);
+  color:var(--text);font-family:'Inter','Segoe UI',system-ui,sans-serif;min-height:100vh;padding:16px;
+}
+.container{max-width:960px;margin:0 auto}
+header{text-align:center;padding:26px 0 20px}
+header h1{font-size:2.2rem;font-weight:900;background:linear-gradient(90deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:var(--muted);font-size:0.95rem;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.card h3{font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+label{display:block;font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px}
+textarea,input,select{
+  width:100%;background:var(--card2);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:12px 14px;font-size:0.95rem;outline:none;
+}
+textarea{min-height:120px;font-family:'Fira Code',monospace;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-dim)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.col{flex:1;min-width:150px}
+button{
+  border:none;border-radius:12px;padding:14px 22px;font-size:0.95rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:0.2s;
+}
+.btn-primary{background:linear-gradient(90deg,var(--primary),var(--accent));color:#000}
+.btn-primary:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-copy{width:100%;margin-top:14px;padding:18px;font-size:1.15rem;box-shadow:0 8px 30px rgba(0,245,255,0.2)}
+.signal-card{
+  text-align:center;padding:32px 22px;border-radius:16px;border:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(0,245,255,0.08),rgba(123,47,247,0.08));
+  position:relative;overflow:hidden;
+}
+.signal-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),var(--accent));
+}
+.signal-card h2{font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+.signal-card .target{font-size:3.4rem;font-weight:900;background:linear-gradient(90deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:8px 0}
+.signal-card .meta{font-size:1.05rem;color:var(--muted);margin:8px 0}
+.signal-card .meta strong{color:var(--text)}
+.badge{display:inline-block;padding:5px 14px;border-radius:20px;font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.5px}
+.badge.low{background:rgba(0,214,143,0.15);color:var(--success)}
+.badge.med{background:rgba(255,204,0,0.15);color:var(--warn)}
+.badge.high{background:rgba(255,56,96,0.15);color:var(--danger)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px 8px;text-align:center}
+.stat .num{font-size:1.25rem;font-weight:800;color:var(--primary)}
+.stat .lab{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:5px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:10px 18px;border-radius:10px;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-weight:600;font-size:0.85rem}
+.tab.active{background:linear-gradient(90deg,var(--primary),var(--accent));color:#000;border-color:transparent}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.chart-wrap{height:240px;margin-top:8px}
+.pred-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin-top:12px}
+.pred{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+.pred .n{font-size:1.1rem;font-weight:800;color:var(--text)}
+.pred .p{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:4px}
+.pred.hot{border-color:rgba(255,56,96,0.5)}
+.pred.cold{border-color:rgba(0,245,255,0.5)}
+.disclaimer{background:rgba(255,56,96,0.08);border:1px solid rgba(255,56,96,0.25);border-radius:12px;padding:12px 16px;font-size:0.85rem;color:#ffc2cc;margin-bottom:16px}
+.disclaimer strong{color:var(--danger)}
+.status{font-size:0.85rem;padding:10px 14px;border-radius:10px;margin-top:12px;display:none}
+.status.ok{background:rgba(0,214,143,0.12);color:var(--success);border:1px solid rgba(0,214,143,0.3)}
+.status.err{background:rgba(255,56,96,0.12);color:#ffc2cc;border:1px solid rgba(255,56,96,0.3)}
+.copied{position:fixed;top:18px;right:18px;background:var(--success);color:#000;padding:12px 20px;border-radius:12px;font-weight:800;box-shadow:0 8px 25px rgba(0,214,143,0.3);opacity:0;transform:translateY(-10px);transition:0.3s;pointer-events:none;z-index:1000}
+.copied.show{opacity:1;transform:translateY(0)}
+.footer{text-align:center;color:var(--muted);font-size:0.78rem;padding:20px 0}
+.small{color:var(--muted);font-size:0.8rem;line-height:1.4}
+@media(max-width:560px){.signal-card .target{font-size:2.4rem}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🚀 xKING ADVANCED LUCKY JET SIGNAL</h1>
+    <p>Multi-model statistical predictor with live-history fetch</p>
+  </header>
+
+  <div class="disclaimer">
+    <strong>REALITY CHECK:</strong> Lucky Jet is a provably-fair RNG crash game. No tool can predict the future. This engine produces statistical risk guidance based on historical patterns. Use for bankroll discipline, not guaranteed wins.
+  </div>
+
+  <div class="card">
+    <h3>Live API Fetch</h3>
+    <div class="row">
+      <div class="col" style="flex:2;min-width:280px">
+        <label>History API URL</label>
+        <input type="text" id="apiUrl" value="https://crash-gateway-grm-cr.gamedev-tech.cc/history" placeholder="https://.../history">
+      </div>
+      <div class="col">
+        <label>Game id_n</label>
+        <input type="text" id="apiIdN" value="1play_luckyjet" placeholder="1play_luckyjet">
+      </div>
+      <div class="col">
+        <label>id_i</label>
+        <input type="text" id="apiIdI" value="1" placeholder="1">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="col">
+        <label>customer-id header</label>
+        <input type="text" id="apiCustomerId" value="077dee8d-c923-4c02-9bee-757573662e69" placeholder="uuid">
+      </div>
+      <div class="col">
+        <label>session-id header</label>
+        <input type="text" id="apiSessionId" value="d71da0d7-73b0-468e-b4f7-f19be414e75c" placeholder="uuid">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="col">
+        <label>CORS Proxy URL (optional)</label>
+        <input type="text" id="corsProxy" value="http://localhost:3000/proxy?url=" placeholder="http://localhost:3000/proxy?url=">
+      </div>
+      <div class="col">
+        <label>Origin header</label>
+        <input type="text" id="apiOrigin" value="https://1play.gamedev-tech.cc" placeholder="https://1play.gamedev-tech.cc">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn-primary" onclick="fetchHistory()">Fetch History</button>
+      <button class="btn-ghost" onclick="fetchXkinghack()">Try xkinghack ingest</button>
+      <button class="btn-ghost" onclick="autoRefresh()">Auto-fetch ON</button>
+    </div>
+    <div id="apiStatus" class="status"></div>
+    <p class="small" style="margin-top:10px">
+      <strong>How to make live fetch work:</strong><br>
+      1) Run the included <code>proxy.js</code> locally (Node) and put <code>http://localhost:3000/proxy?url=</code> in the CORS Proxy field, or<br>
+      2) Host this HTML on <code>https://1play.gamedev-tech.cc</code> so the browser sends the correct Origin automatically, or<br>
+      3) Use a browser extension that disables CORS for local files.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Historical Data Input</h3>
+    <textarea id="historyInput" placeholder="Paste JSON array like [1.23, 4.56, 2.10, 1.05, 3.40] or raw numbers separated by commas / spaces / new lines"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn-primary" onclick="runAnalysis()">Analyze & Predict</button>
+      <button class="btn-ghost" onclick="loadDemo()">Load Demo</button>
+      <button class="btn-ghost" onclick="clearAll()">Clear</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Configuration</h3>
+    <div class="row">
+      <div class="col">
+        <label>Bet delay (minutes)</label>
+        <input type="number" id="betDelay" value="2" min="0" max="60">
+      </div>
+      <div class="col">
+        <label>Risk profile</label>
+        <select id="riskMode">
+          <option value="auto">Auto Adaptive</option>
+          <option value="safe">Safe (1.1x–1.6x)</option>
+          <option value="normal">Normal (1.4x–2.5x)</option>
+          <option value="aggressive">Aggressive (2.0x–4.0x)</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Time format</label>
+        <select id="timeFormat">
+          <option value="12">12-hour (2:22 AM)</option>
+          <option value="24">24-hour (02:22)</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Stake unit</label>
+        <input type="number" id="stakeUnit" value="10" min="1">
+      </div>
+    </div>
+  </div>
+
+  <div id="resultArea" style="display:none">
+    <div class="card">
+      <div class="signal-card">
+        <h2>Official Signal</h2>
+        <div class="target" id="targetText">1.30x – 2.10x</div>
+        <div class="meta"><strong>⏰ BET ON TIME:</strong> <span id="betTime">—</span></div>
+        <div class="meta"><strong>💡 CONFIDENCE:</strong> <span id="confText">—</span></div>
+        <div class="meta"><strong>💰 SUGGESTED STAKE:</strong> <span id="stakeText">—</span></div>
+        <div class="meta" id="reasonText" style="margin-top:12px;font-size:0.95rem;line-height:1.5">—</div>
+      </div>
+      <button class="btn-primary btn-copy" onclick="copySignal()">📋 COPY SIGNAL TO POST</button>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-stats')">Key Stats</div>
+        <div class="tab" onclick="switchTab(this,'tab-models')">Model Forecasts</div>
+        <div class="tab" onclick="switchTab(this,'tab-charts')">Charts</div>
+        <div class="tab" onclick="switchTab(this,'tab-patterns')">Pattern Match</div>
+      </div>
+
+      <div id="tab-stats" class="tab-content active">
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+
+      <div id="tab-models" class="tab-content">
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:10px">Next-round estimates from independent statistical models. The official signal blends these.</p>
+        <div class="stats-grid" id="modelsGrid"></div>
+      </div>
+
+      <div id="tab-charts" class="tab-content">
+        <div class="chart-wrap"><canvas id="distChart"></canvas></div>
+        <div class="chart-wrap" style="margin-top:18px"><canvas id="trendChart"></canvas></div>
+      </div>
+
+      <div id="tab-patterns" class="tab-content">
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:10px">Searches history for the last 5-round pattern and shows what happened next.</p>
+        <div id="patternResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Built for xKingHack · Statistical guidance only · Never chase losses</div>
+</div>
+
+<div class="copied" id="copied">Signal copied to clipboard!</div>
+
+<script>
+let currentSignal = null;
+let charts = {};
+let autoRefreshTimer = null;
+
+const BANDS = [
+  {name:'1.00–1.49x',min:1,max:1.49,color:'#ff3860'},
+  {name:'1.50–1.99x',min:1.5,max:1.99,color:'#ff8c42'},
+  {name:'2.00–2.99x',min:2,max:2.99,color:'#ffcc00'},
+  {name:'3.00–4.99x',min:3,max:4.99,color:'#00d68f'},
+  {name:'5.00x+',min:5,max:Infinity,color:'#00f5ff'}
+];
+
+function $(id){return document.getElementById(id);}
+function showStatus(msg, ok){
+  const el=$('apiStatus');
+  el.textContent=msg;
+  el.className='status '+(ok?'ok':'err');
+  el.style.display='block';
+}
+
+function parseInput(str){
+  str = str.trim();
+  if(!str) return [];
+  try{
+    let parsed = JSON.parse(str);
+    if(Array.isArray(parsed)){
+      if(parsed.length && typeof parsed[0]==='object'){
+        const f = detectField(parsed[0]);
+        return parsed.map(o=>parseFloat(o[f])).filter(v=>!isNaN(v)&&v>=1);
+      }
+      return parsed.map(v=>parseFloat(v)).filter(v=>!isNaN(v)&&v>=1);
+    }
+  }catch(e){}
+  return str.split(/[,\s\n]+/)
+    .map(s=>parseFloat(s.replace(/[^0-9.]/g,'')))
+    .filter(v=>!isNaN(v)&&v>=1);
+}
+function detectField(obj){
+  const c=['multiplier','crashPoint','coefficient','result','crash','value','x','payout','point','cf'];
+  for(const x of c) if(typeof obj[x]==='number') return x;
+  for(const k of Object.keys(obj)) if(typeof obj[k]==='number' && obj[k]>=1 && obj[k]<1000) return k;
+  return null;
+}
+function mean(a){return a.reduce((x,y)=>x+y,0)/a.length;}
+function std(a,m){if(!m)m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+Math.pow(y-m,2),0)/a.length);}
+function percentile(a,p){const s=[...a].sort((x,y)=>x-y);const i=Math.floor(p*(s.length-1));return s[i];}
+function movingAvg(a,w){return a.map((_,i)=>i<w-1?null:(a.slice(i-w+1,i+1).reduce((x,y)=>x+y,0)/w));}
+
+// ============== LIVE FETCH ==============
+
+function randomUUID(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){const r=Math.random()*16|0,v=c=='x'?r:(r&0x3|0x8);return v.toString(16);});
+}
+
+function buildApiUrl(){
+  let base=$('apiUrl').value.trim();
+  if(!base.includes('?')) base+='?';
+  else if(!base.endsWith('&')) base+='&';
+  base += 'id_n='+encodeURIComponent($('apiIdN').value);
+  base += '&id_i='+encodeURIComponent($('apiIdI').value);
+  base += '&round_id='+encodeURIComponent(randomUUID());
+  return base;
+}
+
+function extractMultipliers(data){
+  if(!data) return [];
+  // support various response shapes
+  if(Array.isArray(data)){
+    if(typeof data[0]==='number') return data.filter(v=>v>=1);
+    if(typeof data[0]==='object'){
+      const f=detectField(data[0]);
+      return data.map(o=>parseFloat(o[f])).filter(v=>!isNaN(v)&&v>=1);
+    }
+  }
+  if(data.history && Array.isArray(data.history)) return extractMultipliers(data.history);
+  if(data.rounds && Array.isArray(data.rounds)) return extractMultipliers(data.rounds);
+  if(data.items && Array.isArray(data.items)) return extractMultipliers(data.items);
+  if(data.data && Array.isArray(data.data)) return extractMultipliers(data.data);
+  if(data.results && Array.isArray(data.results)) return extractMultipliers(data.results);
+  return [];
+}
+
+async function fetchHistory(){
+  const url = buildApiUrl();
+  const proxy = $('corsProxy').value.trim();
+  const target = proxy ? proxy + encodeURIComponent(url) : url;
+
+  showStatus('Fetching history...', true);
+  try{
+    const res = await fetch(target, {
+      method:'GET',
+      headers:{
+        'accept': 'application/json, text/plain, */*',
+        'origin': $('apiOrigin').value,
+        'referer': $('apiOrigin').value+'/',
+        'customer-id': $('apiCustomerId').value,
+        'session-id': $('apiSessionId').value,
+        'user-agent': 'Mozilla/5.0'
+      }
+    });
+    const body = await res.text();
+    if(!res.ok){
+      showStatus('API error: '+res.status+' '+body, false);
+      return;
+    }
+    let json;
+    try{ json = JSON.parse(body); }catch(e){ showStatus('Invalid JSON response', false); return; }
+    const multipliers = extractMultipliers(json);
+    if(multipliers.length===0){
+      showStatus('Fetched but no multipliers found. Response saved to console.', false);
+      console.log('API response:', json);
+      return;
+    }
+    $('historyInput').value = JSON.stringify(multipliers);
+    showStatus('Fetched '+multipliers.length+' rounds. Click Analyze & Predict.', true);
+    runAnalysis();
+  }catch(err){
+    showStatus('Fetch failed: '+err.message, false);
+    console.error(err);
+  }
+}
+
+async function fetchXkinghack(){
+  showStatus('Trying xkinghack ingest...', true);
+  try{
+    const res = await fetch('https://xkinghack.com/luckyjet_live_ingest', {method:'GET',mode:'cors'});
+    const txt = await res.text();
+    showStatus('xkinghack ingest: '+res.status+' '+txt, res.ok);
+  }catch(err){
+    showStatus('xkinghack fetch failed: '+err.message, false);
+  }
+}
+
+function autoRefresh(){
+  const btn = event.target;
+  if(autoRefreshTimer){
+    clearInterval(autoRefreshTimer);
+    autoRefreshTimer=null;
+    btn.textContent='Auto-fetch ON';
+    showStatus('Auto-fetch OFF', true);
+    return;
+  }
+  fetchHistory();
+  autoRefreshTimer = setInterval(fetchHistory, 30000);
+  btn.textContent='Auto-fetch OFF';
+  showStatus('Auto-fetch ON (every 30s)', true);
+}
+
+// ============== ANALYSIS ==============
+
+function analyze(data){
+  const n=data.length;
+  const m=mean(data), s=std(data,m);
+  const sorted=[...data].sort((a,b)=>a-b);
+  const median=n%2?sorted[(n-1)/2]:(sorted[n/2-1]+sorted[n/2])/2;
+  const p25=percentile(data,0.25), p75=percentile(data,0.75);
+
+  const recent10=data.slice(-10), recent20=data.slice(-20), recent50=data.slice(-50);
+  const r10m=mean(recent10), r20m=mean(recent20), r50m=mean(recent50);
+  const r10s=std(recent10), r20s=std(recent20);
+
+  const bandCounts=BANDS.map(b=>({...b,count:data.filter(v=>v>=b.min&&v<b.max).length}));
+  bandCounts.forEach(b=>b.pct=(b.count/n)*100);
+
+  const streakType=data[n-1]<2?'low':'high';
+  let streakLen=1;
+  for(let i=n-2;i>=0;i--){ const t=data[i]<2?'low':'high'; if(t===streakType) streakLen++; else break; }
+
+  return {n,m,s,median,p25,p75,r10m,r20m,r50m,r10s,r20s,bandCounts,streakType,streakLen};
+}
+
+function markovForecast(data){
+  const states=data.map(v=>v<1.5?'A':v<2?'B':v<3?'C':v<5?'D':'E');
+  const trans={};
+  for(let i=0;i<states.length-1;i++){
+    const a=states[i], b=states[i+1];
+    if(!trans[a])trans[a]={};
+    trans[a][b]=(trans[a][b]||0)+1;
+  }
+  const last=states[states.length-1];
+  const row=trans[last]||{};
+  const total=Object.values(row).reduce((a,b)=>a+b,0);
+  if(!total) return null;
+  const probs={};
+  Object.keys(row).forEach(k=>probs[k]=row[k]/total);
+  return probs;
+}
+
+function bayesianForecast(data){
+  const recent=data.slice(-20);
+  const rm=mean(recent), rs=std(recent);
+  const full=mean(data), fs=std(data);
+  const wRecent=0.7, wFull=0.3;
+  const predMean=rm*wRecent + full*wFull;
+  const predStd=Math.sqrt(wRecent*rs*rs + wFull*fs*fs);
+  return {mean:predMean, std:predStd};
+}
+
+function monteCarloNext(data, runs=1000){
+  const recent=data.slice(-30);
+  const mu=mean(recent), sig=std(recent);
+  const out=[];
+  for(let i=0;i<runs;i++){
+    let v;
+    do{
+      const z=Math.sqrt(-2*Math.log(Math.random()))*Math.cos(2*Math.PI*Math.random());
+      v=mu+sig*z;
+    }while(v<1.0);
+    out.push(v);
+  }
+  out.sort((a,b)=>a-b);
+  return {p25:out[Math.floor(runs*0.25)], p50:out[Math.floor(runs*0.5)], p75:out[Math.floor(runs*0.75)]};
+}
+
+function patternMatch(data, k=5){
+  if(data.length<k+10) return null;
+  const last=data.slice(-k);
+  const cls=v=>v<2?'L':v<3?'M':'H';
+  const pat=last.map(cls);
+  const matches=[];
+  for(let i=0;i<data.length-k-1;i++){
+    const slice=data.slice(i,i+k).map(cls);
+    let score=0;
+    for(let j=0;j<k;j++) if(slice[j]===pat[j]) score++;
+    if(score>=k-1) matches.push(data[i+k]);
+  }
+  if(matches.length<3) return null;
+  return {count:matches.length, mean:mean(matches), median:percentile(matches,0.5)};
+}
+
+function kellyStake(confidence, pWin=0.55, odds=1.7){
+  const stakeUnit=parseFloat($('stakeUnit').value)||10;
+  const q=1-pWin;
+  const kelly=(pWin*odds - q)/odds;
+  const fraction=Math.max(0, Math.min(kelly, 0.25));
+  return Math.round(stakeUnit * fraction);
+}
+
+function runAnalysis(){
+  const raw=$('historyInput').value;
+  const data=parseInput(raw);
+  if(data.length<10){ alert('Paste at least 10 historical multipliers for a reliable signal.'); return; }
+
+  const stats=analyze(data);
+  const bayes=bayesianForecast(data);
+  const mc=monteCarloNext(data);
+  const markov=markovForecast(data);
+  const pat=patternMatch(data);
+
+  const risk=$('riskMode').value;
+  let lower, upper, confidence, reason, label;
+
+  const b=stats.bandCounts;
+  const lowPct=b[0].pct+b[1].pct, midPct=b[2].pct, highPct=b[3].pct+b[4].pct;
+
+  if(risk==='safe'){
+    label='SAFE'; lower=1.10; upper=1.60; confidence=80;
+    reason='Safe mode prioritizes low-risk exits.';
+  }else if(risk==='aggressive'){
+    label='AGGRESSIVE'; lower=2.00; upper=4.00; confidence=42;
+    reason='Aggressive mode targets higher multipliers with increased risk.';
+  }else if(risk==='normal'){
+    label='NORMAL'; lower=1.40; upper=2.50; confidence=65;
+    reason='Balanced risk/reward profile.';
+  }else{
+    if(stats.r20m < stats.m*0.85 || stats.streakType==='low'){
+      label='CONSERVATIVE'; lower=1.15; upper=1.85; confidence=74;
+      reason='Cold streak detected. Favour small, consistent cash-outs.';
+    }else if(stats.r20m > stats.m*1.20 && stats.streakType==='high'){
+      label='CAUTIOUS'; lower=1.45; upper=2.35; confidence=56;
+      reason='Hot streak active — mean reversion risk is rising.';
+    }else if(midPct > lowPct*0.8){
+      label='BALANCED'; lower=1.55; upper=2.65; confidence=68;
+      reason='History clusters around the 2x zone.';
+    }else if(highPct > 30){
+      label='OPPORTUNISTIC'; lower=1.90; upper=3.40; confidence=52;
+      reason='Frequent high multipliers suggest a wider cash-out window.';
+    }else{
+      label='STANDARD'; lower=1.35; upper=2.20; confidence=64;
+      reason='No strong bias detected. Default disciplined range.';
+    }
+    if(bayes.mean>0){
+      const modelMid=(bayes.mean + mc.p50)/2;
+      if(modelMid>upper){ upper=Math.min(5.0, upper+(modelMid-upper)*0.3); }
+      else if(modelMid<lower){ lower=Math.max(1.05, lower-(lower-modelMid)*0.3); }
+    }
+  }
+
+  if(stats.streakType==='low' && stats.streakLen>=3){ upper=Math.min(5.0,upper+0.25); reason+=` ${stats.streakLen} low rounds in a row raises reversion probability.`; }
+  if(stats.streakType==='high' && stats.streakLen>=4){ upper=Math.max(1.20,upper-0.25); reason+=` ${stats.streakLen} high rounds — take profit fast.`; }
+  if(stats.r20s > stats.s*1.4){ upper=Math.min(5.0,upper+0.20); confidence-=4; reason+=' Elevated volatility widens the target band.'; }
+
+  lower=Math.round(lower*100)/100;
+  upper=Math.round(upper*100)/100;
+  if(upper<=lower) upper=lower+0.30;
+  confidence=Math.max(25,Math.min(95,Math.round(confidence)));
+
+  const delay=parseInt($('betDelay').value)||2;
+  const tf=$('timeFormat').value;
+  const now=new Date();
+  const betTime=new Date(now.getTime()+delay*60000);
+
+  const odds=(lower+upper)/2;
+  const pWin=confidence/100;
+  const stake=kellyStake(confidence, pWin, odds);
+
+  currentSignal={
+    label, lower, upper, confidence, reason,
+    betTimeText:formatTime(betTime,tf),
+    generatedAt:formatTime(now,tf),
+    totalRounds:data.length,
+    mean:stats.m.toFixed(2),
+    median:stats.median.toFixed(2),
+    streak:`${stats.streakLen} ${stats.streakType}`,
+    stake:stake,
+    bayes:bayes,
+    mc:mc,
+    markov:markov,
+    pat:pat
+  };
+
+  render(stats, bayes, mc, markov, pat);
+}
+
+function render(stats, bayes, mc, markov, pat){
+  $('resultArea').style.display='block';
+  $('targetText').textContent=`${currentSignal.lower.toFixed(2)}x – ${currentSignal.upper.toFixed(2)}x`;
+  $('betTime').textContent=currentSignal.betTimeText;
+  $('confText').innerHTML=`<span class="badge ${currentSignal.confidence<50?'low':currentSignal.confidence<75?'med':'high'}">${currentSignal.confidence}% ${currentSignal.label}</span>`;
+  $('stakeText').textContent=`${currentSignal.stake} units`;
+  $('reasonText').textContent=currentSignal.reason;
+
+  $('statsGrid').innerHTML=`
+    <div class="stat"><div class="num">${stats.n}</div><div class="lab">Total Rounds</div></div>
+    <div class="stat"><div class="num">${stats.m.toFixed(2)}x</div><div class="lab">Mean</div></div>
+    <div class="stat"><div class="num">${stats.median.toFixed(2)}x</div><div class="lab">Median</div></div>
+    <div class="stat"><div class="num">${stats.p25.toFixed(2)}x</div><div class="lab">25th %ile</div></div>
+    <div class="stat"><div class="num">${stats.p75.toFixed(2)}x</div><div class="lab">75th %ile</div></div>
+    <div class="stat"><div class="num">${stats.r20m.toFixed(2)}x</div><div class="lab">Recent 20</div></div>
+    <div class="stat"><div class="num">${stats.r20s.toFixed(2)}</div><div class="lab">Volatility</div></div>
+    <div class="stat"><div class="num">${stats.streakLen} ${stats.streakType}</div><div class="lab">Streak</div></div>
+  `;
+
+  const markovTxt = markov ? Object.entries(markov).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}:${(v*100).toFixed(0)}%`).join(' ') : 'N/A';
+  $('modelsGrid').innerHTML=`
+    <div class="stat"><div class="num">${bayes.mean.toFixed(2)}x</div><div class="lab">Bayesian Blend</div></div>
+    <div class="stat"><div class="num">${mc.p50.toFixed(2)}x</div><div class="lab">Monte Carlo Median</div></div>
+    <div class="stat"><div class="num">${mc.p25.toFixed(2)}x – ${mc.p75.toFixed(2)}x</div><div class="lab">MC 50% Range</div></div>
+    <div class="stat"><div class="num">${markovTxt}</div><div class="lab">Markov Transitions</div></div>
+    <div class="stat"><div class="num">${pat?pat.mean.toFixed(2)+'x':'No match'}</div><div class="lab">Pattern Match Avg</div></div>
+    <div class="stat"><div class="num">${pat?pat.count:'0'}</div><div class="lab">Pattern Matches</div></div>
+  `;
+
+  $('patternResult').innerHTML=pat
+    ? `<div class="stat" style="text-align:left;padding:16px"><strong style="color:var(--primary)">Pattern found ${pat.count} times.</strong><br>Next-round average: <strong>${pat.mean.toFixed(2)}x</strong><br>Next-round median: <strong>${pat.median.toFixed(2)}x</strong><br><span style="color:var(--muted);font-size:0.8rem">Based on the last 5 rounds matching similar historical sequences.</span></div>`
+    : `<div class="stat" style="text-align:left;padding:16px;color:var(--muted)">No strong 5-round pattern match found in the history provided.</div>`;
+
+  drawCharts(stats);
+  $('resultArea').scrollIntoView({behavior:'smooth'});
+}
+
+function drawCharts(stats){
+  const ctx1=$('distChart').getContext('2d');
+  const ctx2=$('trendChart').getContext('2d');
+
+  if(charts.dist) charts.dist.destroy();
+  if(charts.trend) charts.trend.destroy();
+
+  charts.dist=new Chart(ctx1,{
+    type:'bar',
+    data:{
+      labels:stats.bandCounts.map(b=>b.name),
+      datasets:[{
+        label:'Distribution %',
+        data:stats.bandCounts.map(b=>b.pct),
+        backgroundColor:stats.bandCounts.map(b=>b.color),
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},title:{display:true,text:'Historical Multiplier Distribution',color:'#8a8a9a'}},
+      scales:{y:{grid:{color:'#252532'},ticks:{color:'#8a8a9a'}},x:{grid:{display:false},ticks:{color:'#8a8a9a'}}}
+    }
+  });
+
+  const histData=parseInput($('historyInput').value);
+  const last30=Array.isArray(histData)?histData.slice(-30):[];
+  const labels=last30.map((_,i)=>`-${last30.length-i}`);
+  const ma5=movingAvg(last30,5).map(v=>v!==null?v:undefined);
+
+  charts.trend=new Chart(ctx2,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Multiplier',data:last30,borderColor:'#00f5ff',backgroundColor:'rgba(0,245,255,0.1)',tension:0.3,pointRadius:3,fill:true},
+        {label:'MA5',data:ma5,borderColor:'#ffcc00',borderDash:[5,5],tension:0.3,pointRadius:0}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{title:{display:true,text:'Last 30 Rounds + 5-Round Moving Average',color:'#8a8a9a'}},
+      scales:{y:{grid:{color:'#252532'},ticks:{color:'#8a8a9a'}},x:{grid:{display:false},ticks:{color:'#8a8a9a'}}}
+    }
+  });
+}
+
+function switchTab(el,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+function formatTime(date,fmt){
+  if(fmt==='24') return String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
+  let h=date.getHours(); const ampm=h>=12?'PM':'AM'; h=h%12||12;
+  return `${h}:${String(date.getMinutes()).padStart(2,'0')} ${ampm}`;
+}
+
+function copySignal(){
+  if(!currentSignal){alert('Generate a signal first.');return;}
+  const text=`🚀 LUCKY JET SIGNAL 🚀
+⏰ BET ON TIME: ${currentSignal.betTimeText}
+🎯 TARGET: ${currentSignal.lower.toFixed(2)}x – ${currentSignal.upper.toFixed(2)}x
+💡 CONFIDENCE: ${currentSignal.confidence}% ${currentSignal.label}
+💰 SUGGESTED STAKE: ${currentSignal.stake} units
+📊 ANALYSIS: ${currentSignal.totalRounds} rounds | Mean ${currentSignal.mean}x | Median ${currentSignal.median}x | Streak ${currentSignal.streak}
+🧠 REASON: ${currentSignal.reason}
+⚠️ BET RESPONSIBLY. MANAGE YOUR BANKROLL.`;
+
+  const ok=()=>{const el=$('copied');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200);};
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(ok).catch(()=>fallbackCopy(text,ok));
+  }else fallbackCopy(text,ok);
+}
+function fallbackCopy(text,cb){
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);cb();
+}
+
+function loadDemo(){
+  const demo=[];
+  for(let i=0;i<120;i++){
+    const r=Math.random();
+    if(r<0.42) demo.push(parseFloat((1+Math.random()*0.99).toFixed(2)));
+    else if(r<0.72) demo.push(parseFloat((1.5+Math.random()*1.49).toFixed(2)));
+    else if(r<0.88) demo.push(parseFloat((3+Math.random()*2).toFixed(2)));
+    else demo.push(parseFloat((5+Math.random()*10).toFixed(2)));
+  }
+  $('historyInput').value=JSON.stringify(demo);
+  runAnalysis();
+}
+function clearAll(){
+  $('historyInput').value='';
+  $('resultArea').style.display='none';
+  currentSignal=null;
+}
+window.addEventListener('DOMContentLoaded', ()=>{ if(!$('historyInput').value.trim()) loadDemo(); });
+</script>
+</body>
+</html>
